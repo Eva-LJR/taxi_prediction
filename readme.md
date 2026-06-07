@@ -42,7 +42,7 @@ Taxi_prediction/
 |------|------|
 | `data/volume_train.npz` | 训练集原始数据，shape=(1920,10,20,2) |
 | `data/volume_test.npz` | 测试集原始数据，shape=(960,10,20,2) |
-| `train_complete.py` | **最终模型训练脚本**。包含：MinMax归一化、滑动窗口（6→1）、3层ConvLSTM（64/128/128）、LayerNorm、Dropout(0.2)、通道注意力+空间注意力、早停、学习率衰减、按时间顺序划分验证集。输出 model.h5 和训练曲线。 |
+| `train.py` | **最终模型训练脚本**。包含：MinMax归一化、滑动窗口（6→1）、3层ConvLSTM（64/128/128）、LayerNorm、Dropout(0.2)、通道注意力+空间注意力、早停、学习率衰减、按时间顺序划分验证集。输出 model.h5 和训练曲线。 |
 | `test.py` | 测试脚本。加载 model.h5 和 scaler.pkl，对测试集进行预测，反归一化后计算整体及分通道的 MAE、RMSE，并保存预测结果。 |
 | `explore_data.py` | 数据探索脚本。打印缺失值、最大最小值，绘制日周期流量曲线（`daily_pattern.png`）和空间热力图（`spatial_heatmap.png`）。 |
 | `plot_results.py` | 基于测试集的预测结果，生成散点图、误差直方图、典型区域时序图（`scatter_plots.png`, `error_hist.png`, `time_series_regions.png`）。 |
