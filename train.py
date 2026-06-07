@@ -40,14 +40,14 @@ WIDTH        = 20
 CHANNELS     = 2
 BATCH_SIZE   = 32
 EPOCHS       = 100
-LEARNING_RATE = 5e-4            # 降低初始学习率
+LEARNING_RATE = 1e-4            # 降低初始学习率
 VAL_SPLIT    = 0.1              # 取训练集最后10%窗口作为验证集
 SEED         = 42
 
 # ------------------------------
 # 2. 注意力模块定义
 # ------------------------------
-def channel_attention(input_tensor, ratio=8, l2_reg=1e-5):
+def channel_attention(input_tensor, ratio=8, l2_reg=5e-5):
     """通道注意力（SE block）"""
     filters = input_tensor.shape[-1]
     # 全局平均池化
@@ -137,13 +137,13 @@ def build_model():
     x = ConvLSTM2D(filters=64, kernel_size=(3, 3), padding='same',
                    return_sequences=True)(inputs)
     x = LayerNormalization()(x)
-    x = Dropout(0.2)(x)
+    x = Dropout(0.3)(x)
 
     # 第2层 ConvLSTM
     x = ConvLSTM2D(filters=128, kernel_size=(3, 3), padding='same',
                    return_sequences=True)(x)
     x = LayerNormalization()(x)
-    x = Dropout(0.2)(x)
+    x = Dropout(0.3)(x)
 
     # 第3层 ConvLSTM（不返回序列）
     x = ConvLSTM2D(filters=128, kernel_size=(3, 3), padding='same',
@@ -156,7 +156,7 @@ def build_model():
     # 输出层
     outputs = Conv2D(filters=CHANNELS, kernel_size=(3, 3),
                      activation='linear', padding='same',
-                     kernel_regularizer=regularizers.l2(1e-5))(x)
+                     kernel_regularizer=regularizers.l2(5e-5))(x)
 
     model = Model(inputs=inputs, outputs=outputs)
     return model
@@ -175,7 +175,7 @@ model.summary()
 early_stop = EarlyStopping(monitor='val_loss', patience=15,
                            restore_best_weights=True)
 reduce_lr  = ReduceLROnPlateau(monitor='val_loss', factor=0.5,
-                               patience=5, min_lr=1e-6)
+                               patience=20, min_lr=1e-6)
 
 history = model.fit(
     X_train, y_train,
